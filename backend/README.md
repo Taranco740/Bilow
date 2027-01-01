@@ -1,46 +1,33 @@
-# Bilow Backend
+# Bilow backend
 
-The API foundation for **Bilow** — a reading and learning platform with two experiences:
+TypeScript + Hono API for Bilow Library and Bilow Blueprint.
 
-- **Bilow Library:** complete books, chapters, reading progress, bookmarks and highlights.
-- **Bilow Blueprint:** concise learning guides, key ideas, exercises and quizzes connected to books.
+## Local setup
 
-## Stack
+1. Install Node.js 20 or later.
+2. Run `npm install`.
+3. Copy `.env.example` to `.env`.
+4. Fill in the Supabase values from **Supabase Dashboard → Project Settings → API**:
+   - `SUPABASE_URL`: Project URL
+   - `SUPABASE_PUBLISHABLE_KEY`: publishable key (safe for server configuration; do not confuse with secret key)
+   - `SUPABASE_SECRET_KEY`: secret key used only by this backend
+5. Run `npm run dev`.
 
-- Node.js 20+
-- TypeScript
-- Hono
-- Zod for environment validation
+Never commit `.env`, publish `SUPABASE_SECRET_KEY`, or put it in a browser/mobile application.
 
-Supabase integration is intentionally not enabled yet. The next project stage is to create the Supabase database, apply the schema and connect authentication, storage and data access.
+## Supabase clients
 
-## Local development
+- `getSupabaseAdmin()` is privileged and server-only.
+- `getSupabaseForUser(accessToken)` forwards a user's access token so database Row Level Security policies apply.
+- Do not use the admin client for ordinary user-owned reads and writes.
 
-1. Copy `.env.example` to `.env`.
-2. Install dependencies: `npm install`
-3. Start the API: `npm run dev`
+## Checks
 
-The API defaults to `http://localhost:4000`.
+- `GET /health`: API liveness.
+- `GET /health/supabase`: database connectivity/readiness check (returns 503 until credentials are configured).
 
-## Current endpoints
+## Scripts
 
-| Method | Path | Purpose |
-| --- | --- | --- |
-| GET | `/` | Service information |
-| GET | `/health` | Liveness check |
-| GET | `/health/ready` | Readiness status |
-| GET | `/v1/` | API version and enabled modules |
-
-The readiness response reports the database as `not_configured` until the Supabase stage is complete. It does not pretend the database is connected.
-
-## Environment
-
-See `.env.example`. Never commit real credentials. In particular, never expose a Supabase service-role key to a browser or mobile client.
-
-## Product and API principles
-
-- Somali and English are the initial content languages.
-- Full books must be licensed or otherwise authorized.
-- Blueprint learning material should be original or appropriately attributed.
-- User reading progress and saved items will sync across devices after authentication and database integration.
-- API errors include a request ID to help diagnose issues.
+- `npm run dev`
+- `npm run typecheck`
+- `npm run build`
