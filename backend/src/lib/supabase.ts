@@ -2,6 +2,24 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { env } from "../config/env.js";
 
 /**
+ * Public client for anonymous, read-only catalog requests.
+ * Database RLS policies decide which published content is visible.
+ */
+export function getSupabasePublic(): SupabaseClient {
+  if (!env.SUPABASE_URL || !env.SUPABASE_PUBLISHABLE_KEY) {
+    throw new Error("Supabase public credentials are not configured.");
+  }
+
+  return createClient(env.SUPABASE_URL, env.SUPABASE_PUBLISHABLE_KEY, {
+    auth: {
+      autoRefreshToken: false,
+      persistSession: false,
+      detectSessionInUrl: false,
+    },
+  });
+}
+
+/**
  * Privileged server-only client. Never expose this client or its secret key
  * to browsers, mobile apps, or public API responses.
  */
