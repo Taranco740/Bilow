@@ -74,14 +74,16 @@ accountRoutes.patch("/me", async (c) => {
   }
 
   const { data, error } = await auth.db.from("profiles")
-    .upsert({ id: auth.user.id, ...body.data }, { onConflict: "id" })
+    .update(body.data)
+    .eq("id", auth.user.id)
     .select("id,display_name,avatar_url,preferred_language,created_at,updated_at")
-    .single();
+    .maybeSingle();
 
   if (error) {
     console.error("Profile update failed:", error);
     return c.json({ error: { code: "PROFILE_UPDATE_FAILED", message: "Your profile could not be updated." } }, 503);
   }
+  if (!data) return c.json({ error: { code: "PROFILE_NOT_FOUND", message: "Your profile has not been created yet." } }, 404);
   return c.json({ data });
 });
 
