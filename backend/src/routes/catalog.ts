@@ -119,8 +119,9 @@ catalogRoutes.get("/blueprints/:slug", async (c) => {
 });
 
 catalogRoutes.get("/categories", async (c) => {
-  const language = c.req.query("language");
-  if (language && language !== "en" && language !== "so") {
+  const requestedLanguage = c.req.query("language");
+  const language = requestedLanguage === "en" || requestedLanguage === "so" ? requestedLanguage : undefined;
+  if (requestedLanguage && !language) {
     return c.json({ error: { code: "INVALID_QUERY", message: "Language must be en or so." } }, 400);
   }
 
