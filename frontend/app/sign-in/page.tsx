@@ -24,7 +24,7 @@ export default function SignInPage() {
         const { data, error: authError } = await supabase.auth.signUp({
           email,
           password,
-          options: { data: { display_name: name.trim(), preferred_language: "en" } },
+          options: { data: { display_name: name.trim(), preferred_language: "en" }, emailRedirectTo: `${window.location.origin}/auth/callback` },
         });
         if (authError) throw authError;
         if (data.session) router.push("/account");
