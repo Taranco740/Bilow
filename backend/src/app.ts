@@ -4,6 +4,7 @@ import { HTTPException } from "hono/http-exception";
 import { env } from "./config/env.js";
 import { requestId } from "./middleware/request-id.js";
 import { healthRoutes } from "./routes/health.js";
+import { supabaseRoutes } from "./routes/supabase.js";
 
 type Variables = {
   requestId: string;
@@ -33,6 +34,7 @@ app.get("/", (c) =>
 );
 
 app.route("/health", healthRoutes);
+app.route("/health/supabase", supabaseRoutes);
 app.route(env.API_BASE_PATH, new Hono().get("/", (c) =>
   c.json({
     name: "Bilow API",
