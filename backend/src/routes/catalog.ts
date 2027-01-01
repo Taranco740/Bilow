@@ -53,7 +53,7 @@ catalogRoutes.get("/books/:slug", async (c) => {
   const slug = c.req.param("slug");
   const { data, error } = await getSupabasePublic()
     .from("books")
-    .select("id,title,subtitle,slug,description,language,cover_image_path,publication_year,page_count,estimated_read_minutes,authors(name),categories(name),book_chapters(id,title,slug,chapter_number,estimated_read_minutes)")
+    .select("id,title,subtitle,slug,description,language,cover_image_path,publication_year,page_count,estimated_read_minutes,authors(name),categories(name),book_chapters(id,title,slug,chapter_number,content,estimated_read_minutes)")
     .eq("slug", slug)
     .eq("status", "published")
     .order("chapter_number", { referencedTable: "book_chapters", ascending: true })
@@ -104,7 +104,7 @@ catalogRoutes.get("/blueprints/:slug", async (c) => {
   const slug = c.req.param("slug");
   const { data, error } = await getSupabasePublic()
     .from("blueprints")
-    .select("id,title,subtitle,slug,summary,language,cover_image_path,difficulty,estimated_read_minutes,categories(name),blueprint_lessons(id,title,lesson_number,key_takeaways,estimated_read_minutes)")
+    .select("id,title,subtitle,slug,summary,language,cover_image_path,difficulty,estimated_read_minutes,categories(name),blueprint_lessons(id,title,lesson_number,body,key_takeaways,exercise,estimated_read_minutes)")
     .eq("slug", slug)
     .eq("status", "published")
     .order("lesson_number", { referencedTable: "blueprint_lessons", ascending: true })
