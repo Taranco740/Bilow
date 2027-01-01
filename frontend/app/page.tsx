@@ -1,24 +1,31 @@
-const books = [
-  { title: "The Art of Thinking Clearly", author: "Rolf Dobelli", tag: "Critical thinking", color: "sand", initials: "THINK" },
-  { title: "Atomic Habits", author: "James Clear", tag: "Personal growth", color: "sage", initials: "HABITS" },
-  { title: "The Psychology of Money", author: "Morgan Housel", tag: "Finance", color: "ink", initials: "MONEY" },
-];
+type Book = { id: string; title: string; slug: string; description: string | null; language: string; authors?: { name: string } | null; categories?: { name: string } | null };
+type Blueprint = { id: string; title: string; slug: string; summary: string | null; difficulty: string; estimated_read_minutes: number | null };
 
-const blueprints = [
-  { number: "01", title: "Build a learning habit", detail: "A practical 7-lesson path to learn consistently.", time: "35 min", level: "Beginner" },
-  { number: "02", title: "Think more clearly", detail: "Recognise mental models and make better decisions.", time: "45 min", level: "Intermediate" },
-  { number: "03", title: "Understand personal finance", detail: "The foundations of saving, spending, and investing.", time: "50 min", level: "Beginner" },
-];
+async function getCatalog<T>(path: string): Promise<T[]> {
+  const base = process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "");
+  if (!base) return [];
+  try {
+    const response = await fetch(`${base}${path}`, { cache: "no-store" });
+    if (!response.ok) return [];
+    const result = await response.json();
+    return result.data ?? [];
+  } catch {
+    return [];
+  }
+}
 
-export default function HomePage() {
+export default async function HomePage() {
+  const [books, blueprints] = await Promise.all([
+    getCatalog<Book>("/books?limit=3"),
+    getCatalog<Blueprint>("/blueprints?limit=3"),
+  ]);
+
   return (
     <main>
       <header className="topbar">
         <a className="brand" href="/" aria-label="Bilow home"><span className="brand-mark">b.</span><span>bilow</span></a>
-        <nav className="nav-links" aria-label="Main navigation">
-          <a href="#library">Library</a><a href="#blueprints">Blueprints</a><a href="#about">Our approach</a>
-        </nav>
-        <div className="nav-actions"><button className="language-button" type="button">EN <span>⌄</span></button><a className="sign-in" href="/sign-in">Sign in</a><a className="get-started" href="#library">Explore Bilow <span>↗</span></a></div>
+        <nav className="nav-links" aria-label="Main navigation"><a href="#library">Library</a><a href="#blueprints">Blueprints</a><a href="#about">Our approach</a></nav>
+        <div className="nav-actions"><a className="sign-in" href="/sign-in">Sign in</a><a className="get-started" href="#library">Explore Bilow <span>↗</span></a></div>
       </header>
 
       <section className="hero">
@@ -30,8 +37,7 @@ export default function HomePage() {
           <div className="hero-note"><span className="note-avatars"><i>ب</i><i>ع</i><i>م</i></span><span>Read at your pace. Learn for life.</span></div>
         </div>
         <div className="hero-art" aria-label="Illustration of a reading space">
-          <div className="art-orbit orbit-one" /><div className="art-orbit orbit-two" />
-          <div className="sun-disc" />
+          <div className="art-orbit orbit-one" /><div className="art-orbit orbit-two" /><div className="sun-disc" />
           <div className="book-stack"><div className="book book-back"><span>THE QUIET<br />POWER OF IDEAS</span></div><div className="book book-middle"><span>NOTES FOR<br />A CLEARER MIND</span></div><div className="book book-front"><small>BILOW EDITION</small><strong>THE<br />THOUGHTFUL<br />READER</strong><span>READ · REFLECT · GROW</span></div></div>
           <div className="floating-label label-top">01 <span>READ</span></div><div className="floating-label label-bottom">02 <span>UNDERSTAND</span></div>
           <div className="art-caption">A little progress,<br />every day.</div>
@@ -50,7 +56,7 @@ export default function HomePage() {
         <div className="blueprint-list">{blueprints.length ? blueprints.map((item, index) => <a className="blueprint-row" href={`/blueprints/${item.slug}`} key={item.id}><span className="blueprint-number">{String(index + 1).padStart(2,"0")}</span><div className="blueprint-info"><h3>{item.title}</h3><p>{item.summary || "A guided learning journey from Bilow."}</p><div className="blueprint-tags"><span>{item.difficulty}</span><span>{item.estimated_read_minutes ? `${item.estimated_read_minutes} min` : "Self-paced"}</span></div></div><span className="blueprint-arrow">↗</span></a>) : <p className="blueprint-empty">Guided learning journeys will be published here soon.</p>}</div>
       </section>
 
-      <section className="closing"><div className="eyebrow">YOUR NEXT CHAPTER STARTS HERE</div><h2>Small steps.<br /><em>Lasting understanding.</em></h2><a className="primary-button" href="#library">Start exploring <span>↗</span></a></section>
+      <section className="closing"><div className="eyebrow">YOUR NEXT CHAPTER STARTS HERE</div><h2>Small steps.<br /><em>Lasting understanding.</em></h2><a className="primary-button" href="/sign-in">Start exploring <span>↗</span></a></section>
       <footer className="footer"><a className="brand" href="/"><span className="brand-mark">b.</span><span>bilow</span></a><span>Read deeply. Understand better.</span><span>© 2027 Bilow</span></footer>
     </main>
   );
