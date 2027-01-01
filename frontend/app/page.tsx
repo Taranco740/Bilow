@@ -18,7 +18,7 @@ export default function HomePage() {
         <nav className="nav-links" aria-label="Main navigation">
           <a href="#library">Library</a><a href="#blueprints">Blueprints</a><a href="#about">Our approach</a>
         </nav>
-        <div className="nav-actions"><button className="language-button" type="button">EN <span>⌄</span></button><a className="sign-in" href="#sign-in">Sign in</a><a className="get-started" href="#library">Explore Bilow <span>↗</span></a></div>
+        <div className="nav-actions"><button className="language-button" type="button">EN <span>⌄</span></button><a className="sign-in" href="/sign-in">Sign in</a><a className="get-started" href="#library">Explore Bilow <span>↗</span></a></div>
       </header>
 
       <section className="hero">
@@ -41,13 +41,13 @@ export default function HomePage() {
       <section className="value-strip" id="about"><div><span>01</span><strong>Read with purpose</strong><small>Books worth your time.</small></div><div><span>02</span><strong>Learn in steps</strong><small>Ideas made practical.</small></div><div><span>03</span><strong>Keep your progress</strong><small>Your learning, in one place.</small></div></section>
 
       <section className="section library-section" id="library">
-        <div className="section-heading"><div><div className="eyebrow">THE BILOW LIBRARY</div><h2>Find your next <em>good read.</em></h2></div><a className="section-link" href="#all-books">View all books <span>↗</span></a></div>
-        <div className="book-grid">{books.map((book, index) => <article className="book-card" key={book.title}><div className={`cover cover-${book.color}`}><span className="cover-index">BILOW / 00{index + 1}</span><strong>{book.initials}</strong><span className="cover-lines" /><span className="cover-bottom">A BOOK TO RETURN TO</span></div><div className="book-meta"><span>{book.tag}</span><span>↗</span></div><h3>{book.title}</h3><p>{book.author}</p></article>)}</div>
+        <div className="section-heading"><div><div className="eyebrow">THE BILOW LIBRARY</div><h2>Find your next <em>good read.</em></h2></div><a className="section-link" href="/library">View all books <span>↗</span></a></div>
+        {books.length ? <div className="book-grid">{books.map((book, index) => <article className="book-card" key={book.id}><a href={`/books/${book.slug}`}><div className={`cover cover-${["sand","sage","ink"][index % 3]}`}><span className="cover-index">BILOW / {String(index + 1).padStart(2,"0")}</span><strong>{book.title.slice(0,18).toUpperCase()}</strong><span className="cover-lines" /><span className="cover-bottom">{book.language.toUpperCase()} EDITION</span></div><div className="book-meta"><span>{book.categories?.name || "BILOW LIBRARY"}</span><span>↗</span></div><h3>{book.title}</h3><p>{book.authors?.name || "Bilow Library"}</p></a></article>)}</div> : <div className="catalog-empty"><h3>The library is growing.</h3><p>New reading selections will appear here as they are published.</p></div>}
       </section>
 
       <section className="blueprint-section" id="blueprints">
-        <div className="blueprint-intro"><div className="eyebrow">BILOW BLUEPRINT</div><h2>Turn curiosity<br />into <em>understanding.</em></h2><p>Short, structured learning journeys that help you move from “I’m interested” to “I understand”.</p><a className="light-button" href="#all-blueprints">Explore all blueprints <span>↗</span></a></div>
-        <div className="blueprint-list">{blueprints.map((item) => <article className="blueprint-row" key={item.number}><span className="blueprint-number">{item.number}</span><div className="blueprint-info"><h3>{item.title}</h3><p>{item.detail}</p><div className="blueprint-tags"><span>{item.level}</span><span>{item.time}</span></div></div><span className="blueprint-arrow">↗</span></article>)}</div>
+        <div className="blueprint-intro"><div className="eyebrow">BILOW BLUEPRINT</div><h2>Turn curiosity<br />into <em>understanding.</em></h2><p>Short, structured learning journeys that help you move from “I’m interested” to “I understand”.</p><a className="light-button" href="/blueprints">Explore all blueprints <span>↗</span></a></div>
+        <div className="blueprint-list">{blueprints.length ? blueprints.map((item, index) => <a className="blueprint-row" href={`/blueprints/${item.slug}`} key={item.id}><span className="blueprint-number">{String(index + 1).padStart(2,"0")}</span><div className="blueprint-info"><h3>{item.title}</h3><p>{item.summary || "A guided learning journey from Bilow."}</p><div className="blueprint-tags"><span>{item.difficulty}</span><span>{item.estimated_read_minutes ? `${item.estimated_read_minutes} min` : "Self-paced"}</span></div></div><span className="blueprint-arrow">↗</span></a>) : <p className="blueprint-empty">Guided learning journeys will be published here soon.</p>}</div>
       </section>
 
       <section className="closing"><div className="eyebrow">YOUR NEXT CHAPTER STARTS HERE</div><h2>Small steps.<br /><em>Lasting understanding.</em></h2><a className="primary-button" href="#library">Start exploring <span>↗</span></a></section>
