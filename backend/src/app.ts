@@ -5,6 +5,7 @@ import { env } from "./config/env.js";
 import { requestId } from "./middleware/request-id.js";
 import { healthRoutes } from "./routes/health.js";
 import { supabaseRoutes } from "./routes/supabase.js";
+import { catalogRoutes } from "./routes/catalog.js";
 
 type Variables = {
   requestId: string;
@@ -35,11 +36,13 @@ app.get("/", (c) =>
 
 app.route("/health", healthRoutes);
 app.route("/health/supabase", supabaseRoutes);
+app.route(env.API_BASE_PATH, catalogRoutes);
 app.route(env.API_BASE_PATH, new Hono().get("/", (c) =>
   c.json({
     name: "Bilow API",
     version: "0.1.0",
-    modules: ["health"],
+    modules: ["health", "catalog"],
+    endpoints: ["/books", "/books/:slug", "/blueprints", "/blueprints/:slug", "/categories"],
   }),
 ));
 
